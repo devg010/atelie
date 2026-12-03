@@ -1,0 +1,58 @@
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/CormorantGaramond-SemiBold.woff") format("woff");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Golos Text";
+  src: url("fonts/GolosText-Regular.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --surface: #F8F4EE;
+  --ink: #261D1B;
+  --secondary: #594B44;
+  --primary: #702A3F;
+  --line: #D7C9BD;
+  --headline-font: "Cormorant Garamond", serif;
+  --body-font: "Golos Text", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body {
+  width: min(calc(100% - 48px), 1184px);
+  margin: 0 auto;
+  color: var(--ink);
+  background: var(--surface);
+  font: 400 16px/1.5 var(--body-font);
+}
+header { border-bottom: 1px solid var(--line); }
+.wordmark { font: 600 24px/1.2 var(--headline-font); }
+main { max-width: 640px; padding-block: 40px; }
+h1 {
+  margin: 0 0 16px;
+  font: 600 clamp(34px, 6vw, 64px)/1.2 var(--headline-font);
+  text-wrap: balance;
+}
+p { margin: 0 0 12px; color: var(--secondary); }
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary);
+  text-underline-offset: 4px;
+}
+a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+main a { margin-top: 12px; }
+
+a { transition: color 200ms var(--page-ease), background-color 200ms var(--page-ease); }
+@media (hover:hover) and (pointer:fine) {
+  a:hover { color: var(--ink); }
+}
+a:active { color: var(--ink); }
+a[aria-disabled="true"] { opacity: .55; pointer-events: none; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { a { transition: none; } }
