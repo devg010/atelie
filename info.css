@@ -53,6 +53,6 @@ a { transition: color 200ms var(--page-ease), background-color 200ms var(--page-
 @media (hover:hover) and (pointer:fine) {
   a:hover { color: var(--ink); }
 }
-a:active { background-color: var(--line); }
+a:active { color: var(--ink); }
 a[aria-disabled="true"] { opacity: .55; pointer-events: none; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { a { transition: none; } }
