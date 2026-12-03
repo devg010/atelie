@@ -488,12 +488,12 @@ header::after {
 }
 .button--primary { gap: 10px; }
 .cta-arrow { display: inline-block; transition: transform 240ms var(--ease); }
-:where(.button, .price-link):active, .gallery-arrow:enabled:active {
+:where(.button, .price-link):active, .button--primary[data-touch-pressed], .gallery-arrow:enabled:active {
   scale: .98; background-color: var(--action-hover); color: var(--surface);
   border-color: var(--action-hover); transition: scale 120ms var(--ease), background-color 200ms var(--ease);
 }
 .button, .price-link, .gallery-arrow { transition-property: scale, background-color, color, border-color; }
-.button:active::before, .price-link:active::before, .gallery-arrow:enabled:active::after { opacity: 1; }
+.button:active::before, .button--primary[data-touch-pressed]::before, .price-link:active::before, .gallery-arrow:enabled:active::after { opacity: 1; }
 .gallery-arrow:enabled:active .chevron { color: inherit; }
 [data-chip-multi] { position: relative; padding-inline-end: 22px; }
 [data-chip-multi]::after {
@@ -605,7 +605,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
     transition-duration: 200ms !important;
   }
   .cta-arrow, [data-chip-multi]:active, .prices-panel li .field > span:first-child { transform: none !important; }
-  :is(.button,.price-link,.gallery-arrow):active { scale: 1; }
+  :is(.button,.price-link,.gallery-arrow):active, .button--primary[data-touch-pressed] { scale: 1; }
   .mobile-cta { transform: none; }
 }
 @media (max-width: 1023px) { .gallery-dots button img { display: none; } }
@@ -1211,6 +1211,21 @@ mobileCta.removeAttribute("id");
 mobileCta.classList.add("mobile-cta");
 mobileCta.inert = true;
 document.body.append(mobileCta);
+
+// Некоторые сенсорные браузеры откладывают :active до отпускания ссылки.
+for (const button of [document.querySelector("#hero-cta-btn"), mobileCta]) {
+  const release = () => button.removeAttribute("data-touch-pressed");
+  button.addEventListener("pointerdown", event => {
+    if (event.pointerType === "touch" && event.isPrimary) {
+      button.setAttribute("data-touch-pressed", "");
+    }
+  });
+  // При прокрутке браузер отменяет жест. Переход по ссылке остаётся нативным.
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture", "pointerleave"]) {
+    button.addEventListener(type, release);
+  }
+  window.addEventListener("blur", release);
+}
 const navLinks = Array.from(header.querySelectorAll("nav a"));
 const sections = navLinks.map(link => document.querySelector(link.hash).closest("section"));
 let headerHeight = 0;
