@@ -62,7 +62,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-body, h1, h2, p, ol, ul, figure { margin: 0; }
+body, h1, h2, h3, p, ol, ul, figure { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
 
 body {
@@ -134,7 +134,7 @@ h1 {
   text-align: center;
 }
 
-.button--primary, .button--telegram { width: 100%; }
+.button--primary { width: 100%; }
 .button--primary { background: var(--primary); border-color: var(--primary); color: var(--surface); }
 
 .price-link {
@@ -611,6 +611,118 @@ input:focus, textarea:focus { border-color: var(--primary); }
   .mobile-cta { transform: none; }
 }
 @media (max-width: 1023px) { .gallery-dots button img { display: none; } }
+:root {
+  --parameter-surface: color-mix(in srgb, var(--line) 20%, var(--surface));
+  --workshop-veil: color-mix(in srgb, var(--line) 8%, var(--surface));
+}
+
+.how, .faq { isolation: isolate; }
+.how { position: relative; }
+.faq { position: relative; }
+:is(.how, .faq)::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  background: var(--workshop-veil);
+  pointer-events: none;
+}
+
+.section-photo img, .section-photo-placeholder {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--parameter-surface);
+}
+.section-photo figcaption { margin-top: 6px; }
+.section-photo-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--secondary);
+}
+
+.faq { display: grid; gap: 24px; align-items: start; }
+.faq h2 { margin-bottom: 12px; }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-item:first-of-type { border-top: 1px solid var(--line); }
+#faq-extra .faq-item:first-of-type { border-top: 0; }
+.faq-item > div { padding: 0 28px 14px 0; }
+.faq-symbol, .accordion-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+}
+.faq-symbol { font-size: 21px; color: var(--primary); }
+.faq-more, .site-footer a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.faq-more { color: var(--primary); }
+.faq-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 16px; }
+.faq-actions .button { min-width: min(100%, 255px); }
+
+.garment, .other-contacts {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.garment .accordion-toggle, .other-contacts .accordion-toggle {
+  min-height: 56px;
+  padding: 5px 12px;
+  background: var(--parameter-surface);
+}
+.garment > p { padding: 8px 12px 12px; }
+.accordion-icon {
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.other-contacts .chevron { transition: none; }
+.garment-content, .other-contacts .field { padding: 12px; }
+.garment-content .field-grid { grid-template-columns: minmax(0, 1fr); }
+.other-contacts { grid-column: 1 / -1; }
+.other-contacts output {
+  justify-self: end;
+  align-self: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.contacts .button--submit { width: 100%; }
+
+.site-footer {
+  display: grid;
+  gap: 8px;
+  margin-top: var(--section-gap);
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 0 16px; }
+
+@media (min-width: 1024px) {
+  .how {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    align-self: start;
+  }
+  .how .section-photo img, .how .section-photo-placeholder {
+    max-height: min(19vh, 180px);
+  }
+  .faq {
+    grid-template-columns: minmax(0, 680fr) minmax(0, 440fr);
+    column-gap: 64px;
+  }
+  .faq h2 { margin-bottom: 16px; }
+  .faq .section-photo { align-self: start; }
+  .garment-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .garment-content .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .garment-content > :is(.field-grid, .field-group) { grid-column: 1 / -1; }
+}
 </style></head>
 <body>
   <div class="page-shell">
@@ -770,10 +882,14 @@ input:focus, textarea:focus { border-color: var(--primary); }
             </p>
           </li>
         </ol>
+        <figure class="section-photo">
+          <img src="img/sewing.webp" alt="Портная работает за швейной машиной" loading="lazy" decoding="async" width="960" height="640">
+          <figcaption class="secondary" data-design-text-token="label-sm">Иллюстрации сгенерированы для демо</figcaption>
+        </figure>
       </section>
 
       <section id="request-form" aria-labelledby="tasks-title" class="request" tabindex="-1">
-        <form id="atelier-demo-form" novalidate autocomplete="off">
+        <form id="atelier-demo-form" action="thanks.html" autocomplete="off">
         <!-- Частые задачи -->
         <div class="field-group">
           <div class="field">
@@ -821,7 +937,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
         <div class="garment">
           <button type="button" id="garment-params-toggle" aria-expanded="true" aria-controls="garment-params-panel" class="accordion-toggle">
             <span data-design-text-token="label-lg">Параметры вещи</span>
-            <span id="garment-params-chevron" aria-hidden="true" class="chevron chevron--down"></span>
+            <span class="accordion-icon" aria-hidden="true"><span class="chevron chevron--down"></span></span>
           </button>
           <p data-design-text-token="body-sm" class="secondary">
             Необязательно. Можно ничего не заполнять и написать всё в описании
@@ -964,6 +1080,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
 
         <!-- Контакты -->
         <div class="contacts">
+          <p data-design-text-token="body-sm" class="secondary">Поля со звёздочкой обязательны</p>
           <div class="field">
             <label for="contact-name">
               <span data-design-text-token="label-md">Имя и фамилия *</span>
@@ -984,27 +1101,107 @@ input:focus, textarea:focus { border-color: var(--primary); }
             </span>
           </div>
 
-          <div class="field">
-            <label for="contact-tg">
-              <span data-design-text-token="label-md">Telegram (ник)</span>
-            </label>
-            <input id="contact-tg" type="text" placeholder="@anna_demo">
+          <div class="other-contacts">
+            <button type="button" id="other-contacts-toggle" class="accordion-toggle" aria-expanded="true" aria-controls="other-contacts-panel">
+              <span data-design-text-token="label-lg">Другие способы связи</span>
+              <span class="accordion-icon" aria-hidden="true"><span class="chevron chevron--down"></span></span>
+            </button>
+            <div id="other-contacts-panel" class="field">
+              <label for="contact-other" data-design-text-token="label-md">Как с вами связаться (необязательно)</label>
+              <textarea id="contact-other" rows="2" maxlength="200" placeholder="Например: почта, Telegram, MAX" aria-describedby="contact-other-count"></textarea>
+              <output id="contact-other-count" for="contact-other" data-design-text-token="body-sm" class="secondary">0 / 200</output>
+            </div>
           </div>
 
-          <p data-design-text-token="body-sm" class="secondary">
-            * обязательно
-          </p>
-
-          <!-- Кнопка «Написать в Telegram» (локальная заглушка) -->
-          <button type="submit" id="telegram-demo-btn" class="button button--telegram">
-            <span data-design-text-token="label-lg">Написать в Telegram</span>
+          <button type="submit" id="request-submit" class="button button--submit">
+            <span data-design-text-token="label-lg">Отправить заявку</span>
           </button>
         </div>
 
         </form>
       </section>
-    </div><!-- Форма заявки (демо) -->
-      </main>
+      </div>
+      <section class="faq" id="questions" aria-labelledby="questions-title">
+        <div>
+          <h2 id="questions-title" data-design-text-token="headline-md">Вопросы</h2>
+          <div class="faq-item">
+            <h3>
+              <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-1">
+                <span data-design-text-token="label-lg">Что сфотографировать?</span>
+                <span class="faq-symbol" aria-hidden="true">−</span>
+              </button>
+            </h3>
+            <div id="faq-answer-1">
+              <p class="secondary" data-design-text-token="body-md">Покажите вещь целиком и крупным планом место, которое нужно поправить.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <h3>
+              <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-2">
+                <span data-design-text-token="label-lg">Это окончательная цена?</span>
+                <span class="faq-symbol" aria-hidden="true">−</span>
+              </button>
+            </h3>
+            <div id="faq-answer-2">
+              <p class="secondary" data-design-text-token="body-md">В прайсе указаны цены «от». Стоимость обсудим после того, как посмотрим фото.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <h3>
+              <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-3">
+                <span data-design-text-token="label-lg">Нужна ли примерка?</span>
+                <span class="faq-symbol" aria-hidden="true">−</span>
+              </button>
+            </h3>
+            <div id="faq-answer-3">
+              <p class="secondary" data-design-text-token="body-md">По фото подскажем, что можно сделать, и скажем, нужна ли примерка.</p>
+            </div>
+          </div>
+          <div id="faq-extra">
+          <div class="faq-item">
+            <h3>
+              <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-4">
+                <span data-design-text-token="label-lg">Что писать в описании?</span>
+                <span class="faq-symbol" aria-hidden="true">−</span>
+              </button>
+            </h3>
+            <div id="faq-answer-4">
+              <p class="secondary" data-design-text-token="body-md">Например: «брюки, шерсть, укоротить на 3 см» или «куртка, заменить молнию».</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <h3>
+              <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-5">
+                <span data-design-text-token="label-lg">Отправляется ли заявка?</span>
+                <span class="faq-symbol" aria-hidden="true">−</span>
+              </button>
+            </h3>
+            <div id="faq-answer-5">
+              <p class="secondary" data-design-text-token="body-md">Форма ничего не отправляет и не сохраняет.</p>
+            </div>
+          </div>
+          </div>
+          <div class="faq-actions">
+            <button type="button" id="faq-more" class="faq-more" aria-expanded="true" aria-controls="faq-extra" hidden>Скрыть</button>
+            <a href="#request-form" class="button button--primary">Отправить фото вещи</a>
+          </div>
+        </div>
+        <figure class="section-photo">
+          <img src="img/mannequin.webp" alt="Мастер снимает мерку с жакета на манекене" loading="lazy" decoding="async" width="960" height="640">
+          <figcaption class="secondary" data-design-text-token="label-sm">Иллюстрации сгенерированы для демо</figcaption>
+        </figure>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p data-design-text-token="headline-sm">Ателье</p>
+      <nav aria-label="Ссылки в подвале">
+        <a href="#prices-title">Услуги и цены</a>
+        <a href="#how-title">Как заказать</a>
+        <a href="#questions">Вопросы</a>
+        <a href="data.html">Данные и cookie</a>
+      </nav>
+      <p class="secondary" data-design-text-token="body-sm">Демонстрационный сайт. Иллюстрации сгенерированы</p>
+    </footer>
   </div>
 
   
@@ -1060,6 +1257,37 @@ attachButton.addEventListener("click", () => {
   attachButton.setAttribute("aria-expanded", String(open));
 });
 
+// Кнопки используют нативные события Enter и Space, панели раскрываются без анимации.
+function connectDisclosure(button, initial, updateLabel) {
+  const panel = document.getElementById(button.getAttribute("aria-controls"));
+  function setOpen(open) {
+    button.setAttribute("aria-expanded", String(open));
+    panel.hidden = !open;
+    if (updateLabel) updateLabel(open);
+  }
+  setOpen(initial);
+  button.addEventListener("click", () => setOpen(panel.hidden));
+}
+
+for (const button of document.querySelectorAll("[data-faq-toggle]")) {
+  const symbol = button.querySelector(".faq-symbol");
+  connectDisclosure(button, false, open => { symbol.textContent = open ? "−" : "+"; });
+}
+const moreQuestions = document.querySelector("#faq-more");
+connectDisclosure(moreQuestions, false, open => {
+  moreQuestions.textContent = open ? "Скрыть" : "Показать все вопросы";
+});
+moreQuestions.hidden = false;
+
+connectDisclosure(document.querySelector("#other-contacts-toggle"), false);
+const otherContact = document.querySelector("#contact-other");
+const otherCount = document.querySelector("#contact-other-count");
+function countOtherContact() {
+  otherCount.textContent = otherContact.value.length + " / " + otherContact.maxLength;
+}
+otherContact.addEventListener("input", countOtherContact);
+countOtherContact();
+
 const form = document.querySelector("#atelier-demo-form");
 const requiredFields = [
   { input: document.querySelector("#contact-name"), error: document.querySelector("#contact-name-error") },
@@ -1086,8 +1314,11 @@ form.addEventListener("submit", (event) => {
     setFieldError(field, invalid);
     if (invalid && !firstInvalid) firstInvalid = field.input;
   }
-  firstInvalid?.focus();
+  if (firstInvalid) firstInvalid.focus();
+  else location.assign(form.action);
 });
+
+form.noValidate = true;
 
 for (const field of requiredFields) {
   field.input.addEventListener("input", () => {
@@ -1245,8 +1476,8 @@ function syncViewport() {
   header.toggleAttribute("data-scrolled", window.scrollY > 8);
   const marker = headerHeight + 24;
   const formRect = requestSection.getBoundingClientRect();
-  const formVisible = formRect.top < window.innerHeight && formRect.bottom > headerHeight;
-  const visible = mobileLayout.matches && hero.getBoundingClientRect().bottom <= headerHeight && !formVisible;
+  const formBelowViewport = formRect.top >= window.innerHeight;
+  const visible = mobileLayout.matches && hero.getBoundingClientRect().bottom <= headerHeight && formBelowViewport;
   mobileCta.toggleAttribute("data-visible", visible);
   mobileCta.inert = !visible;
   mobileCta.setAttribute("aria-hidden", String(!visible));
