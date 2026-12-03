@@ -3,6 +3,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ателье — Ремонт и подгонка одежды</title>
+<link rel="stylesheet" href="page-transition.css">
   
   
   
@@ -443,7 +444,7 @@ input[aria-invalid="true"] { border-color: var(--error); background: var(--error
 }
 
 /* Навигация и доступность. */
-html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--secondary) var(--surface); }
+html { scroll-behavior: auto; scrollbar-width: thin; scrollbar-color: var(--secondary) var(--surface); }
 ::selection { color: var(--line); background: var(--ink); }
 :where([id]), .request { scroll-margin-top: calc(var(--header-height) + 24px); }
 h1, h2, #how-title, #tasks-title, #prices-title, [data-design-text-token^="headline"] {
@@ -473,7 +474,6 @@ header::after {
     repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 6px) left bottom / 100% 3px no-repeat;
   transform-origin: left; pointer-events: none;
 }
-.desktop-nav a[aria-current="location"] { text-decoration: underline; text-underline-offset: 5px; }
 
 .button, .price-link, .gallery-arrow, [data-chip-multi] {
   transition: transform 200ms var(--ease), background-color 200ms var(--ease),
@@ -488,12 +488,12 @@ header::after {
 }
 .button--primary { gap: 10px; }
 .cta-arrow { display: inline-block; transition: transform 240ms var(--ease); }
-:where(.button, .price-link):active, .button--primary[data-touch-pressed], .gallery-arrow:enabled:active {
+:where(.button, .price-link):active, [data-touch-pressed], .gallery-arrow:enabled:active {
   scale: .98; background-color: var(--action-hover); color: var(--surface);
   border-color: var(--action-hover); transition: scale 120ms var(--ease), background-color 200ms var(--ease);
 }
 .button, .price-link, .gallery-arrow { transition-property: scale, background-color, color, border-color; }
-.button:active::before, .button--primary[data-touch-pressed]::before, .price-link:active::before, .gallery-arrow:enabled:active::after { opacity: 1; }
+.button:active::before, [data-touch-pressed]::before, .price-link:active::before, .gallery-arrow:enabled:active::after { opacity: 1; }
 .gallery-arrow:enabled:active .chevron { color: inherit; }
 [data-chip-multi] { position: relative; padding-inline-end: 22px; }
 [data-chip-multi]::after {
@@ -509,14 +509,8 @@ header::after {
 input, textarea { transition: border-color 200ms var(--ease), background-color 200ms var(--ease); }
 input:focus, textarea:focus { border-color: var(--primary); }
 
-/* Плавная высота применяется только к двум панелям. Без скрипта обе раскрыты. */
+/* Без JavaScript поля параметров остаются видимыми. */
 .accordion-panel { grid-template-rows: 1fr; opacity: 1; }
-[data-enhanced] :is(.prices-panel,.accordion-panel) {
-  display: grid; grid-template-rows: 0fr; gap: 0; padding-top: 0;
-  transition: grid-template-rows 350ms var(--ease);
-}
-[data-enhanced] :is(.prices-panel,.accordion-panel).is-open { grid-template-rows: 1fr; }
-.price-body { overflow: hidden; min-height: 0; }
 .price-body > ul { margin-top: 16px; }
 .chevron { transition: transform 350ms var(--ease); }
 .prices-panel li, .how li { position: relative; border-bottom-color: transparent; }
@@ -568,48 +562,20 @@ input:focus, textarea:focus { border-color: var(--primary); }
   .button--primary:hover .cta-arrow { transform: translateX(4px); }
   .gallery-arrow:enabled:hover .chevron { color: inherit; }
   [data-chip-multi]:hover, .gallery-dots button:hover { border-color: var(--primary); }
-  .desktop-nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
   .prices-panel li:hover { background: color-mix(in srgb, var(--primary) 4%, transparent); }
   .prices-panel li:hover .field > span:first-child { transform: translateX(4px); }
   .prices-panel li:hover .price { color: var(--primary); }
 }
 @media (min-width: 1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion: no-preference) {
-  .gallery-window[data-light] .is-current img { transform: scale(1.03); }
+  .gallery-window:hover .is-current img { transform: scale(1.03); }
   .gallery-window::before {
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: radial-gradient(circle 140px at var(--mx,50%) var(--my,50%),rgb(248 244 238 / .18),transparent);
+    background: radial-gradient(circle 120px at var(--mx,50%) var(--my,50%),color-mix(in srgb, var(--surface) 14%, transparent),transparent);
     opacity: 0; transition: opacity 300ms var(--ease);
   }
   .gallery-window[data-light]::before { opacity: 1; }
 }
 
-@keyframes atelier-enter { from { opacity: 0; transform: translateY(var(--rise,16px)); } to { opacity: 1; transform: none; } }
-@keyframes atelier-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: no-preference) {
-  [data-enhanced] :is(.hero-copy h1,.hero-copy p,#hero-cta-btn,.hero-actions .price-link) {
-    --rise: 12px; animation: atelier-enter 500ms var(--ease) var(--delay,0ms) backwards;
-  }
-  .hero-copy p { --delay: 70ms; }
-  #hero-cta-btn { --delay: 140ms; }
-  .hero-actions .price-link { --delay: 210ms; }
-  [data-enhanced] header::after { animation: atelier-line 700ms var(--ease); }
-  [data-reveal-pending]:not(:focus-within) { opacity: 0; }
-  .enter-once { animation: atelier-enter 600ms var(--ease) var(--delay,0ms) backwards; }
-  .enter-once:focus-within { opacity: 1 !important; transform: none !important; }
-  :is(.prices-panel,.how) li.enter-once::after { animation: atelier-line 500ms var(--ease) var(--delay,0ms) backwards; }
-  [role="alert"]:not([hidden]) { --rise: 4px; animation: atelier-enter 200ms var(--ease); }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation: none !important;
-    transition-property: color, background-color, border-color !important;
-    transition-duration: 200ms !important;
-  }
-  .cta-arrow, [data-chip-multi]:active, .prices-panel li .field > span:first-child { transform: none !important; }
-  :is(.button,.price-link,.gallery-arrow):active, .button--primary[data-touch-pressed] { scale: 1; }
-  .mobile-cta { transform: none; }
-}
 @media (max-width: 1023px) { .gallery-dots button img { display: none; } }
 :root {
   --parameter-surface: color-mix(in srgb, var(--line) 20%, var(--surface));
@@ -648,7 +614,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
 .faq-item { border-bottom: 1px solid var(--line); }
 .faq-item:first-of-type { border-top: 1px solid var(--line); }
 #faq-extra .faq-item:first-of-type { border-top: 0; }
-.faq-item > div { padding: 0 28px 14px 0; }
+
 .faq-symbol, .accordion-icon {
   display: grid;
   place-items: center;
@@ -684,7 +650,6 @@ input:focus, textarea:focus { border-color: var(--primary); }
   border-radius: 50%;
   background: var(--surface);
 }
-.other-contacts .chevron { transition: none; }
 .garment-content, .other-contacts .field { padding: 12px; }
 .garment-content .field-grid { grid-template-columns: minmax(0, 1fr); }
 .other-contacts { grid-column: 1 / -1; }
@@ -723,6 +688,168 @@ input:focus, textarea:focus { border-color: var(--primary); }
   .garment-content .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .garment-content > :is(.field-grid, .field-group) { grid-column: 1 / -1; }
 }
+
+@keyframes atelier-enter {
+  from { opacity: 0; transform: translateY(var(--rise, 16px)) scale(var(--reveal-scale, 1)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes atelier-opacity { from { opacity: 0; } to { opacity: 1; } }
+@keyframes atelier-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes atelier-arrow {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+@keyframes garment-nudge {
+  0%, 25%, 50%, 75%, 100% { transform: perspective(80px) rotateX(0); }
+  12.5%, 37.5% { transform: perspective(80px) rotateX(45deg); }
+  62.5%, 87.5% { transform: perspective(80px) rotateX(-45deg); }
+}
+
+[data-reveal-pending]:not(:focus-within) { opacity: 0; }
+.enter-once { animation: atelier-enter 600ms var(--ease) var(--delay, 0ms) backwards; }
+.enter-once:focus-within { opacity: 1 !important; transform: none !important; }
+img.enter-once { --reveal-scale: 1.02; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-enhanced] header::after { animation: atelier-line 600ms var(--ease); }
+  :is(.prices-panel,.how,.faq) .enter-once::after {
+    animation: atelier-line 600ms var(--ease) var(--delay, 0ms) backwards;
+  }
+  #hero-cta-btn[data-arrow-nudge] .cta-arrow { animation: atelier-arrow 460ms var(--ease) 680ms; }
+  #garment-params-toggle[aria-expanded="false"][data-hint] .chevron { animation: garment-nudge 1800ms var(--ease); }
+  [role="alert"]:not([hidden]) { --rise: 4px; animation: atelier-enter 200ms var(--ease); }
+}
+
+[data-enhanced] .motion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  gap: 0;
+  padding-top: 0;
+  visibility: hidden;
+  transition: grid-template-rows 350ms var(--ease), visibility 0s var(--ease) 350ms;
+}
+[data-enhanced] .motion-panel.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0ms;
+}
+.motion-panel > .panel-clip {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 350ms var(--ease);
+}
+.motion-panel.is-open > .panel-clip { opacity: 1; }
+.chevron, .faq-symbol { transition: transform 350ms var(--ease); }
+.faq-symbol {
+  position: relative;
+  color: var(--primary);
+}
+.faq-symbol::before, .faq-symbol::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 12px;
+  height: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.faq-symbol::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+  transition: opacity 350ms var(--ease);
+}
+[data-faq-toggle][aria-expanded="true"] .faq-symbol { transform: rotate(180deg); }
+[data-faq-toggle][aria-expanded="true"] .faq-symbol::after { opacity: 0; }
+.faq-item { border-bottom-color: transparent; position: relative; }
+.faq-item::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+  pointer-events: none;
+}
+.faq-item > div { padding: 0; }
+.faq-item > div p { padding: 0 28px 14px 0; }
+
+@media (max-width: 1023px) {
+  /* Движение содержимого не должно сдвигать область прилипания. */
+  .prices.enter-once:has(#prices-toggle[aria-expanded="true"]),
+  .request.enter-once:has(:is(#garment-params-toggle, #other-contacts-toggle)[aria-expanded="true"]) {
+    transform: none !important;
+  }
+  .prices:has(#prices-toggle[aria-expanded="true"]) h2,
+  :is(#garment-params-toggle, #other-contacts-toggle)[aria-expanded="true"] {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 2;
+    background: var(--surface);
+    box-shadow: inset 0 -1px var(--line);
+  }
+}
+
+.desktop-nav { position: relative; }
+.desktop-nav .nav-marker {
+  position: absolute;
+  inset: auto auto 0 0;
+  width: 1px;
+  height: 1px;
+  background: var(--primary);
+  opacity: 0;
+  transform-origin: left;
+  pointer-events: none;
+  transition: transform 260ms var(--ease), opacity 200ms var(--ease);
+}
+.desktop-nav .nav-marker[data-visible] { opacity: 1; }
+
+.cta-arrow { transition-duration: 200ms; }
+.button::before, .price-link::before, .gallery-arrow::after { transition-duration: 200ms; }
+:is(.button, .price-link, .gallery-arrow) {
+  transition: scale 120ms var(--ease), background-color 200ms var(--ease),
+    color 200ms var(--ease), border-color 200ms var(--ease);
+}
+.mobile-cta {
+  transition: scale 120ms var(--ease), opacity 200ms var(--ease),
+    transform 200ms var(--ease), background-color 200ms var(--ease);
+}
+:is(.accordion-toggle, .faq-more, .site-footer a, .desktop-nav a, .gallery-dots button:enabled):active {
+  color: var(--primary);
+  background-color: var(--parameter-surface);
+}
+.accordion-toggle, .faq-more, .site-footer a, .desktop-nav a {
+  transition: color 200ms var(--ease), background-color 200ms var(--ease);
+}
+button:disabled, input:disabled, textarea:disabled, a[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+a[aria-disabled="true"] { pointer-events: none; }
+
+@media (hover:hover) and (pointer:fine) {
+  :is(.accordion-toggle:enabled, .faq-more:enabled, .site-footer a, .desktop-nav a):hover {
+    color: var(--primary);
+    background-color: var(--parameter-surface);
+  }
+  :is(input, textarea):enabled:hover:not(:focus):not([aria-invalid="true"]) {
+    border-color: var(--primary);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-property: opacity !important;
+    transition-duration: 140ms !important;
+    transition-delay: 0ms !important;
+  }
+  .enter-once, [role="alert"]:not([hidden]) {
+    animation: atelier-opacity 140ms var(--ease) both !important;
+  }
+  .enter-once:focus-within { opacity: 1 !important; }
+  .cta-arrow, [data-chip-multi]:active, .prices-panel li .field > span:first-child,
+  .mobile-cta { transform: none !important; }
+  :is(.button,.price-link,.gallery-arrow):active, [data-touch-pressed] { scale: 1; }
+}
 </style></head>
 <body>
   <div class="page-shell">
@@ -757,7 +884,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
           <p data-design-text-token="body-sm" class="secondary">
             Подскажем, что можно сделать с вещью
           </p>
-          <a href="#request-form" data-design-text-token="body-md" class="price-link">
+          <a href="#prices-title" data-design-text-token="body-md" class="price-link">
             Подшив брюк от 700 ₽
           </a>
         </div>
@@ -1106,10 +1233,12 @@ input:focus, textarea:focus { border-color: var(--primary); }
               <span data-design-text-token="label-lg">Другие способы связи</span>
               <span class="accordion-icon" aria-hidden="true"><span class="chevron chevron--down"></span></span>
             </button>
-            <div id="other-contacts-panel" class="field">
+            <div id="other-contacts-panel">
+              <div class="field">
               <label for="contact-other" data-design-text-token="label-md">Как с вами связаться (необязательно)</label>
               <textarea id="contact-other" rows="2" maxlength="200" placeholder="Например: почта, Telegram, MAX" aria-describedby="contact-other-count"></textarea>
               <output id="contact-other-count" for="contact-other" data-design-text-token="body-sm" class="secondary">0 / 200</output>
+              </div>
             </div>
           </div>
 
@@ -1128,7 +1257,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
             <h3>
               <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-1">
                 <span data-design-text-token="label-lg">Что сфотографировать?</span>
-                <span class="faq-symbol" aria-hidden="true">−</span>
+                <span class="faq-symbol" aria-hidden="true"></span>
               </button>
             </h3>
             <div id="faq-answer-1">
@@ -1139,7 +1268,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
             <h3>
               <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-2">
                 <span data-design-text-token="label-lg">Это окончательная цена?</span>
-                <span class="faq-symbol" aria-hidden="true">−</span>
+                <span class="faq-symbol" aria-hidden="true"></span>
               </button>
             </h3>
             <div id="faq-answer-2">
@@ -1150,7 +1279,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
             <h3>
               <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-3">
                 <span data-design-text-token="label-lg">Нужна ли примерка?</span>
-                <span class="faq-symbol" aria-hidden="true">−</span>
+                <span class="faq-symbol" aria-hidden="true"></span>
               </button>
             </h3>
             <div id="faq-answer-3">
@@ -1162,7 +1291,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
             <h3>
               <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-4">
                 <span data-design-text-token="label-lg">Что писать в описании?</span>
-                <span class="faq-symbol" aria-hidden="true">−</span>
+                <span class="faq-symbol" aria-hidden="true"></span>
               </button>
             </h3>
             <div id="faq-answer-4">
@@ -1173,7 +1302,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
             <h3>
               <button type="button" class="accordion-toggle" data-faq-toggle aria-expanded="true" aria-controls="faq-answer-5">
                 <span data-design-text-token="label-lg">Отправляется ли заявка?</span>
-                <span class="faq-symbol" aria-hidden="true">−</span>
+                <span class="faq-symbol" aria-hidden="true"></span>
               </button>
             </h3>
             <div id="faq-answer-5">
@@ -1212,36 +1341,46 @@ input:focus, textarea:focus { border-color: var(--primary); }
 const pricesToggle = document.querySelector("#prices-toggle");
 const pricesPanel = document.querySelector("#prices-panel");
 const garmentToggle = document.querySelector("#garment-params-toggle");
-const garmentPanel = document.querySelector("#garment-params-panel");
 const attachButton = document.querySelector("#attach-photo-btn");
 const attachNote = document.querySelector("#attach-photo-note");
 
-// Прайсу нужен один внутренний контейнер для сворачивания от естественной высоты.
-const priceBody = document.createElement("div");
-priceBody.className = "price-body";
-priceBody.append(...pricesPanel.childNodes);
-pricesPanel.append(priceBody);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let updateGarmentHint = () => {};
 
-// inert сразу исключает скрытые поля из обхода Tab, пока панель закрывается.
-function setPanel(button, panel, open) {
-  button.setAttribute("aria-expanded", String(open));
-  panel.setAttribute("aria-hidden", String(!open));
-  panel.inert = !open;
-  panel.classList.toggle("is-open", open);
+// Сразу исключаем закрываемую панель из Tab, оставляя ей время на затухание.
+function connectPanel(button, initial, updateLabel) {
+  const panel = document.getElementById(button.getAttribute("aria-controls"));
+  const clip = document.createElement("div");
+  clip.className = panel === pricesPanel ? "panel-clip price-body" : "panel-clip";
+  clip.append(...panel.childNodes);
+  panel.append(clip);
+  panel.classList.add("motion-panel");
+
+  function setOpen(open) {
+    if (!open && panel.contains(document.activeElement)) button.focus();
+    button.setAttribute("aria-expanded", String(open));
+    panel.setAttribute("aria-hidden", String(!open));
+    panel.inert = !open;
+    panel.classList.toggle("is-open", open);
+    if (updateLabel) updateLabel(open);
+  }
+
+  setOpen(initial);
+  button.addEventListener("click", () => setOpen(panel.inert));
+  return setOpen;
 }
 
-function connectPanel(button, panel, initial) {
-  setPanel(button, panel, initial);
-  button.addEventListener("click", () => {
-    setPanel(button, panel, button.getAttribute("aria-expanded") !== "true");
-  });
+const openPrices = connectPanel(pricesToggle, true);
+connectPanel(garmentToggle, matchMedia("(max-width: 320px)").matches, open => updateGarmentHint(open));
+connectPanel(document.querySelector("#other-contacts-toggle"), false);
+for (const button of document.querySelectorAll("[data-faq-toggle]")) {
+  connectPanel(button, false);
 }
-
-connectPanel(pricesToggle, pricesPanel, true);
-connectPanel(garmentToggle, garmentPanel, matchMedia("(max-width: 320px)").matches);
-const priceLink = document.querySelector(".price-link");
-priceLink.hash = "prices-toggle";
-priceLink.addEventListener("click", () => setPanel(pricesToggle, pricesPanel, true));
+const moreQuestions = document.querySelector("#faq-more");
+connectPanel(moreQuestions, false, open => {
+  moreQuestions.textContent = open ? "Скрыть" : "Показать все вопросы";
+});
+moreQuestions.hidden = false;
 
 // Теги переключаются независимо друг от друга.
 for (const tag of document.querySelectorAll("[data-chip-multi]")) {
@@ -1257,29 +1396,6 @@ attachButton.addEventListener("click", () => {
   attachButton.setAttribute("aria-expanded", String(open));
 });
 
-// Кнопки используют нативные события Enter и Space, панели раскрываются без анимации.
-function connectDisclosure(button, initial, updateLabel) {
-  const panel = document.getElementById(button.getAttribute("aria-controls"));
-  function setOpen(open) {
-    button.setAttribute("aria-expanded", String(open));
-    panel.hidden = !open;
-    if (updateLabel) updateLabel(open);
-  }
-  setOpen(initial);
-  button.addEventListener("click", () => setOpen(panel.hidden));
-}
-
-for (const button of document.querySelectorAll("[data-faq-toggle]")) {
-  const symbol = button.querySelector(".faq-symbol");
-  connectDisclosure(button, false, open => { symbol.textContent = open ? "−" : "+"; });
-}
-const moreQuestions = document.querySelector("#faq-more");
-connectDisclosure(moreQuestions, false, open => {
-  moreQuestions.textContent = open ? "Скрыть" : "Показать все вопросы";
-});
-moreQuestions.hidden = false;
-
-connectDisclosure(document.querySelector("#other-contacts-toggle"), false);
 const otherContact = document.querySelector("#contact-other");
 const otherCount = document.querySelector("#contact-other-count");
 function countOtherContact() {
@@ -1331,7 +1447,6 @@ const track = document.querySelector("#hero-gallery-track");
 const counter = document.querySelector("#hero-gallery-counter");
 const slides = Array.from(track.children);
 const dots = Array.from(gallery.querySelectorAll("[data-gallery-dot]"));
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const previousFrameButton = document.querySelector("#hero-gallery-prev");
 const nextFrameButton = document.querySelector("#hero-gallery-next");
 const desktopLayout = matchMedia("(min-width: 1024px)");
@@ -1392,6 +1507,7 @@ function showFrame(index, animate = true) {
   previousFrameButton.disabled = currentFrame === 0;
   nextFrameButton.disabled = currentFrame === slides.length - 1;
   counterDigit.textContent = String(currentFrame + 1);
+  if (currentFrame !== previous) clearLight();
   if (previous === currentFrame || !animate || reduceMotion.matches) return;
   counterDigit.getAnimations().forEach(animation => animation.cancel());
   counterDigit.animate([{opacity: 0, transform: "translateY(5px)"}, {opacity: 1, transform: "none"}],
@@ -1446,7 +1562,7 @@ mobileCta.inert = true;
 document.body.append(mobileCta);
 
 // Некоторые сенсорные браузеры откладывают :active до отпускания ссылки.
-for (const button of [document.querySelector("#hero-cta-btn"), mobileCta]) {
+for (const button of document.querySelectorAll("a.button, a.price-link")) {
   const release = () => button.removeAttribute("data-touch-pressed");
   button.addEventListener("pointerdown", event => {
     if (event.pointerType === "touch" && event.isPrimary) {
@@ -1459,9 +1575,117 @@ for (const button of [document.querySelector("#hero-cta-btn"), mobileCta]) {
   }
   window.addEventListener("blur", release);
 }
-const navLinks = Array.from(header.querySelectorAll("nav a"));
-const sections = navLinks.map(link => document.querySelector(link.hash).closest("section"));
+const nav = header.querySelector(".desktop-nav");
+const navLinks = Array.from(nav.querySelectorAll("a"));
+const navMarker = document.createElement("span");
+navMarker.className = "nav-marker";
+navMarker.setAttribute("aria-hidden", "true");
+nav.append(navMarker);
+const priceTitle = document.querySelector("#prices-title").closest("h2");
+const howTitle = document.querySelector("#how-title");
+const orderLayout = howTitle.closest(".order-layout");
+const priceSection = priceTitle.closest(".prices");
+const tasksTitle = document.querySelector("#tasks-title");
+const questionsTitle = document.querySelector("#questions-title");
+
 let headerHeight = 0;
+let anchorFrame = 0;
+
+// У прилипшего заголовка текущая координата отличается от начала раздела.
+function headingTop(heading) {
+  const container = heading === priceTitle ? priceSection : orderLayout;
+  if (heading !== priceTitle && (heading !== howTitle || !desktopLayout.matches)) {
+    return heading.getBoundingClientRect().top;
+  }
+  return container.getBoundingClientRect().top + container.clientTop +
+    parseFloat(getComputedStyle(container).paddingTop);
+}
+
+function syncNavMarker(marker) {
+  if (!desktopLayout.matches) return;
+  const navRect = nav.getBoundingClientRect();
+  const headings = [priceTitle, howTitle];
+  const active = headings.findLastIndex(heading => headingTop(heading) <= marker + 1);
+  navMarker.toggleAttribute("data-visible", active >= 0);
+  for (const [i, link] of navLinks.entries()) {
+    if (i === active) {
+      link.setAttribute("aria-current", "location");
+      const rect = link.getBoundingClientRect();
+      navMarker.style.transform = "translateX(" + (rect.left - navRect.left) + "px) scaleX(" + rect.width + ")";
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+}
+
+function cancelAnchorScroll() {
+  cancelAnimationFrame(anchorFrame);
+  anchorFrame = 0;
+}
+
+// Решаем кривую (.22, 1, .36, 1) по времени. Та же кривая используется в CSS.
+function anchorEase(progress) {
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 14; i += 1) {
+    const t = (lo + hi) / 2;
+    const inv = 1 - t;
+    const x = 3 * inv * inv * t * .22 + 3 * inv * t * t * .36 + t * t * t;
+    if (x < progress) lo = t;
+    else hi = t;
+  }
+  return 1 - (1 - (lo + hi) / 2) ** 3;
+}
+
+function scrollToHeading(heading) {
+  cancelAnchorScroll();
+  const start = window.scrollY;
+  const duration = 600;
+  let started;
+  function destination() {
+    const top = window.scrollY + headingTop(heading) - headerHeight - 24;
+    return Math.max(0, Math.min(top, root.scrollHeight - window.innerHeight));
+  }
+  function finish() {
+    anchorFrame = 0;
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({preventScroll: true});
+    window.scrollTo(0, destination());
+  }
+  function step(now) {
+    started ??= now;
+    const time = (now - started) / duration;
+    if (reduceMotion.matches || time >= 1) {
+      finish();
+    } else {
+      const end = destination();
+      window.scrollTo(0, start + (end - start) * anchorEase(time));
+      anchorFrame = requestAnimationFrame(step);
+    }
+  }
+  if (reduceMotion.matches || Math.abs(start - destination()) < 2) finish();
+  else anchorFrame = requestAnimationFrame(step);
+}
+
+// Перехватываем только обычные переходы внутри страницы, включая кнопку, созданную из главной.
+document.addEventListener("click", event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || !link.hash || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
+  const id = link.hash.slice(1);
+  const target = document.getElementById(id);
+  if (!target) return;
+  event.preventDefault();
+  if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+  if (id === "prices-title" || id === "prices-toggle") openPrices(true);
+  const heading = id === "request-form" ? tasksTitle :
+    id === "questions" ? questionsTitle :
+    (id === "prices-title" || id === "prices-toggle") ? priceTitle : target;
+  scrollToHeading(heading);
+});
+for (const eventName of ["wheel", "touchstart", "popstate"]) {
+  window.addEventListener(eventName, cancelAnchorScroll, {passive: true});
+}
 
 // Размер шапки измеряем также после загрузки шрифтов и поворота телефона.
 function measureHeader() {
@@ -1481,11 +1705,7 @@ function syncViewport() {
   mobileCta.toggleAttribute("data-visible", visible);
   mobileCta.inert = !visible;
   mobileCta.setAttribute("aria-hidden", String(!visible));
-  const active = sections.findLastIndex(section => section.getBoundingClientRect().top <= marker + 1);
-  for (const [i, link] of navLinks.entries()) {
-    if (i === active) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
-  }
+  syncNavMarker(marker);
 }
 
 // Объединяем события прокрутки и изменения высоты панелей в один кадр.
@@ -1515,7 +1735,8 @@ function paintLight() {
   galleryWindow.setAttribute("data-light", "");
 }
 function followLight(event) {
-  if (!track.contains(event.target) || event.pointerType === "touch") { clearLight(); return; }
+  const photo = event.target.closest(".is-current img");
+  if (!photo?.naturalWidth || !track.contains(photo) || event.pointerType === "touch") { clearLight(); return; }
   pointerX = event.clientX;
   pointerY = event.clientY;
   if (!lightFrame) lightFrame = requestAnimationFrame(paintLight);
@@ -1534,29 +1755,92 @@ reduceMotion.addEventListener("change", () => {
   if (reduceMotion.matches) counterDigit.getAnimations().forEach(animation => animation.cancel());
 });
 
-// Наблюдаем за каждой строкой: вход по якорю и раскрытие панели не оставляют скрытого контента.
+// Наблюдаем за сложенными панелями тоже: их содержимое проявится при первом раскрытии.
+const revealed = new WeakSet();
+
+function revealItem(item, delay) {
+  if (revealed.has(item)) return;
+  revealed.add(item);
+  function show() {
+    item.removeAttribute("data-reveal-pending");
+    item.style.setProperty("--delay", delay + "ms");
+    item.classList.add("enter-once");
+    function finish(event) {
+      if (event.target !== item || !["atelier-enter", "atelier-opacity"].includes(event.animationName)) return;
+      item.classList.remove("enter-once");
+      item.removeEventListener("animationend", finish);
+      item.removeEventListener("animationcancel", finish);
+    }
+    item.addEventListener("animationend", finish);
+    item.addEventListener("animationcancel", finish);
+  }
+  if (item instanceof HTMLImageElement && !item.complete) {
+    item.addEventListener("load", show, {once: true});
+    item.addEventListener("error", () => item.removeAttribute("data-reveal-pending"), {once: true});
+  } else {
+    show();
+  }
+}
+
+const heroItems = hero.querySelectorAll(".hero-copy > *, .hero-actions > *, .gallery");
+for (const [i, item] of heroItems.entries()) revealItem(item, i * 70);
+
+const heroButton = document.querySelector("#hero-cta-btn");
+const arrow = heroButton.querySelector(".cta-arrow");
+if (!reduceMotion.matches && !revealed.has(arrow)) {
+  revealed.add(arrow);
+  heroButton.setAttribute("data-arrow-nudge", "");
+  function finishNudge() { heroButton.removeAttribute("data-arrow-nudge"); }
+  arrow.addEventListener("animationend", finishNudge, {once: true});
+  arrow.addEventListener("animationcancel", finishNudge, {once: true});
+}
+
 if ("IntersectionObserver" in window) {
   const reveal = new IntersectionObserver(entries => {
-    const counts = new Map();
-    for (const entry of entries) {
-      if (!entry.isIntersecting || entry.target.closest("[inert]")) continue;
-      const item = entry.target;
-      const parent = item.parentElement;
-      const n = counts.get(parent) || 0;
-      item.style.setProperty("--delay", (n * 60) + "ms");
-      item.removeAttribute("data-reveal-pending");
-      if (!reduceMotion.matches) item.classList.add("enter-once");
-      counts.set(parent, n + 1);
-      reveal.unobserve(item);
+    const siblings = new Map();
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting || target.closest("[inert]")) continue;
+      const parent = target.parentElement;
+      const index = siblings.get(parent) || 0;
+      revealItem(target, Math.min(index, 9) * 60);
+      siblings.set(parent, index + 1);
+      reveal.unobserve(target);
     }
   });
-  for (const section of document.querySelectorAll(".prices,.how,.request")) {
-    // Секции на первом экране уже видны, поэтому анимация им не нужна.
-    if (section.getBoundingClientRect().top < window.innerHeight) continue;
-    section.setAttribute("data-reveal-pending", "");
-    reveal.observe(section);
+  const belowHero = document.querySelectorAll([
+    ".prices", ".how", ".request", ".faq", ".site-footer",
+    ".prices h2 [data-design-text-token]", ".how h2", ".request h2", ".faq h2",
+    ".prices-panel p", ".prices-panel li", ".how li", ".request p",
+    "[data-chip-multi]", ".faq-item", ".faq-item p", ".section-photo img", ".gallery-slide img",
+    ".section-photo figcaption"
+  ].join(","));
+  for (const item of belowHero) {
+    item.setAttribute("data-reveal-pending", "");
+    reveal.observe(item);
   }
-  document.querySelectorAll(".prices-panel li,.how li,[data-chip-multi]").forEach(item => reveal.observe(item));
+
+  let hintPlayed = false;
+  let hintVisible = false;
+  updateGarmentHint = open => {
+    if (open) {
+      garmentToggle.removeAttribute("data-hint");
+    } else if (!hintPlayed && hintVisible && !reduceMotion.matches) {
+      hintPlayed = true;
+      garmentToggle.setAttribute("data-hint", "");
+    }
+  };
+  const hint = new IntersectionObserver(([entry]) => {
+    hintVisible = entry.intersectionRatio >= .6;
+    updateGarmentHint(garmentToggle.getAttribute("aria-expanded") === "true");
+    if (hintPlayed) hint.disconnect();
+  }, {threshold: .6});
+  hint.observe(garmentToggle);
+  garmentToggle.addEventListener("animationend", event => {
+    if (event.animationName === "garment-nudge") garmentToggle.removeAttribute("data-hint");
+  });
+  reduceMotion.addEventListener("change", () => {
+    if (reduceMotion.matches) garmentToggle.removeAttribute("data-hint");
+  });
 }
 
 root.setAttribute("data-enhanced", "");

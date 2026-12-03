@@ -48,3 +48,11 @@ a {
 }
 a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 main a { margin-top: 12px; }
+
+a { transition: color 200ms var(--page-ease), background-color 200ms var(--page-ease); }
+@media (hover:hover) and (pointer:fine) {
+  a:hover { color: var(--ink); }
+}
+a:active { background-color: var(--line); }
+a[aria-disabled="true"] { opacity: .55; pointer-events: none; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { a { transition: none; } }
