@@ -593,7 +593,9 @@ input:focus, textarea:focus { border-color: var(--primary); }
   #hero-cta-btn { --delay: 140ms; }
   .hero-actions .price-link { --delay: 210ms; }
   [data-enhanced] header::after { animation: atelier-line 700ms var(--ease); }
+  [data-reveal-pending]:not(:focus-within) { opacity: 0; }
   .enter-once { animation: atelier-enter 600ms var(--ease) var(--delay,0ms) backwards; }
+  .enter-once:focus-within { opacity: 1 !important; transform: none !important; }
   :is(.prices-panel,.how) li.enter-once::after { animation: atelier-line 500ms var(--ease) var(--delay,0ms) backwards; }
   [role="alert"]:not([hidden]) { --rise: 4px; animation: atelier-enter 200ms var(--ease); }
 }
@@ -779,7 +781,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
               Частые задачи
             </h2>
             <p data-design-text-token="body-sm" class="secondary">
-              Демонстрационные формулировки. Необязательно, можно выбрать несколько.
+              Необязательно, можно выбрать несколько.
             </p>
           </div>
 
@@ -817,7 +819,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
 
         <!-- Раскрывающееся меню «Параметры вещи» -->
         <div class="garment">
-          <button type="button" id="garment-params-toggle" aria-expanded="false" aria-controls="garment-params-panel" class="accordion-toggle">
+          <button type="button" id="garment-params-toggle" aria-expanded="true" aria-controls="garment-params-panel" class="accordion-toggle">
             <span data-design-text-token="label-lg">Параметры вещи</span>
             <span id="garment-params-chevron" aria-hidden="true" class="chevron chevron--down"></span>
           </button>
@@ -825,7 +827,7 @@ input:focus, textarea:focus { border-color: var(--primary); }
             Необязательно. Можно ничего не заполнять и написать всё в описании
           </p>
 
-          <div id="garment-params-panel" aria-hidden="true" class="accordion-panel" inert="inert">
+          <div id="garment-params-panel" class="accordion-panel">
             <div>
               <div class="garment-content">
 
@@ -1311,12 +1313,19 @@ if ("IntersectionObserver" in window) {
       const parent = item.parentElement;
       const n = counts.get(parent) || 0;
       item.style.setProperty("--delay", (n * 60) + "ms");
-      item.classList.add("enter-once");
+      item.removeAttribute("data-reveal-pending");
+      if (!reduceMotion.matches) item.classList.add("enter-once");
       counts.set(parent, n + 1);
       reveal.unobserve(item);
     }
   });
-  document.querySelectorAll(".prices,.how,.request,.prices-panel li,.how li,[data-chip-multi]").forEach(item => reveal.observe(item));
+  for (const section of document.querySelectorAll(".prices,.how,.request")) {
+    // Секции на первом экране уже видны, поэтому анимация им не нужна.
+    if (section.getBoundingClientRect().top < window.innerHeight) continue;
+    section.setAttribute("data-reveal-pending", "");
+    reveal.observe(section);
+  }
+  document.querySelectorAll(".prices-panel li,.how li,[data-chip-multi]").forEach(item => reveal.observe(item));
 }
 
 root.setAttribute("data-enhanced", "");
