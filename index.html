@@ -331,8 +331,22 @@ input[aria-invalid="true"] { border-color: var(--error); background: var(--error
   }
 }
 
-@media (min-width: 768px) {
-  .gallery-arrow { display: inline-flex; }
+@media (max-width: 1023px) {
+  [data-enhanced] .gallery-controls {
+    display: grid;
+    grid-template-columns: 44px auto 44px;
+    justify-content: center;
+    gap: 4px;
+  }
+  .gallery-controls .gallery-arrow {
+    display: inline-flex;
+    position: static;
+    transform: none;
+  }
+  .gallery-controls .gallery-counter {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -1455,6 +1469,8 @@ const header = document.querySelector("header");
 const hero = document.querySelector(".hero");
 const requestSection = document.querySelector("#request-form");
 const galleryWindow = gallery.querySelector(".gallery-window");
+const galleryControls = gallery.querySelector(".gallery-controls");
+const galleryDots = gallery.querySelector(".gallery-dots");
 const counterDigit = document.createElement("span");
 counterDigit.textContent = "1";
 counter.replaceChildren(counterDigit, " / " + slides.length);
@@ -1547,8 +1563,22 @@ gallery.addEventListener("keydown", event => {
   event.preventDefault();
   goToFrame(currentFrame + (event.key === "ArrowRight" ? 1 : -1));
 });
+// На узком экране порядок клавиш Tab совпадает с рядом под фотографией.
+function placeGalleryControls() {
+  const focused = document.activeElement;
+  if (desktopLayout.matches) {
+    galleryWindow.append(previousFrameButton, nextFrameButton);
+    galleryControls.prepend(counter);
+  } else {
+    galleryControls.replaceChildren(previousFrameButton, galleryDots, nextFrameButton, counter);
+  }
+  if (gallery.contains(focused) && focused !== document.activeElement) focused.focus({preventScroll: true});
+}
+
+if (!desktopLayout.matches) placeGalleryControls();
 desktopLayout.addEventListener("change", () => {
   fadeCopy?.remove();
+  placeGalleryControls();
   if (!desktopLayout.matches) track.scrollLeft = slides[currentFrame].offsetLeft;
 });
 
